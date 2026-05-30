@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Real Estate Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <span class="building-base"></span>
+                </span>
+                <span>EstateValue</span>
+            </div>
+            <div class="badge">Random Forest model</div>
+        </header>
+
+        <section class="hero">
+            <aside class="photo-panel">
+                <img src="{{ hero_image_url }}" alt="Modern home exterior">
+                <div class="photo-shade"></div>
+                <div class="photo-copy">
+                    <h1>Real Estate Price Predictor</h1>
+                    <p>Estimate a house value from the selected housing indicators used by Aman's trained model.</p>
+                    <a class="photo-credit" href="{{ hero_source_url }}" target="_blank" rel="noreferrer">Photo: Unsplash</a>
+                </div>
+            </aside>
+
+            <section class="form-panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Prediction Form</p>
+                        <h2>Property Inputs</h2>
+                    </div>
+                    <div class="model-chip">{{ features|length }} features</div>
+                </div>
+
+                {% if error %}
+                    <div class="message error">{{ error }}</div>
+                {% endif %}
+
+                <form method="post">
+                    {% for feature in features %}
+                        {% set info = field_info[feature] %}
+                        <div class="field" style="--field-index: {{ loop.index0 }}">
+                            <label for="{{ feature }}">{{ info.label }}</label>
+                            <input
+                                id="{{ feature }}"
+                                name="{{ feature }}"
+                                type="number"
+                                step="any"
+                                value="{{ values.get(feature, '') }}"
+                                placeholder="{{ info.placeholder }}"
+                                required
+                            >
+                            <p class="help">{{ info.help }} ({{ feature }})</p>
+                        </div>
+                    {% endfor %}
+
+                    <div class="actions">
+                        <button type="submit">Predict Price</button>
+                        <span class="range-note">Use values within the dataset ranges shown in each field.</span>
+                    </div>
+                </form>
+
+                {% if prediction is not none %}
+                    <div class="message result">
+                        <span>Predicted house price</span>
+                        <span class="price">${{ "%.2f"|format(prediction) }}K</span>
+                    </div>
+                {% endif %}
+            </section>
+        </section>
+    </main>
+</body>
+</html>
